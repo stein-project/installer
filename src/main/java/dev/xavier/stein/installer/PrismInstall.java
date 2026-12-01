@@ -193,6 +193,10 @@ final class PrismInstall {
                     payload.resolve("steinloader.jar"),
                     libs,
                     "dev.xavier.stein:steinloader:" + Install.LOADER_VERSION);
+            copy(
+                    payload.resolve("stein-loader-api.jar"),
+                    libs,
+                    "dev.xavier.stein:stein-loader-api:" + Install.LOADER_VERSION);
         }
         log.progress(4, total);
 
@@ -324,6 +328,7 @@ final class PrismInstall {
         libraries.add(local("dev.xavier.stein:steinbridge:" + Install.BRIDGE_VERSION));
         if (opt.loader) {
             libraries.add(local("dev.xavier.stein:steinloader:" + Install.LOADER_VERSION));
+            libraries.add(local("dev.xavier.stein:stein-loader-api:" + Install.LOADER_VERSION));
         }
         Object vanillaLibs = vanilla.get("libraries");
         for (Object o : vanillaLibs instanceof List ? (List<?>) vanillaLibs : new ArrayList<>()) {
@@ -510,7 +515,7 @@ final class PrismInstall {
     /** Earlier versions of ours go away (the version is part of the file name). */
     private static void clearOurs(Path libs) throws IOException {
         try (DirectoryStream<Path> s =
-                Files.newDirectoryStream(libs, "stein{bridge,loader}-*.jar")) {
+                Files.newDirectoryStream(libs, "stein{bridge,loader,-loader-api}-*.jar")) {
             for (Path p : s) {
                 Files.delete(p);
             }

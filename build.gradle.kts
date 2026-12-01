@@ -94,6 +94,8 @@ val payload = tasks.register<Sync>("payload") {
     from(bridgeDir.resolve("build/runtime-libs/asm")) { into("patcher/asm") }
     from(bridgeDir.resolve("build/libs/steinbridge.jar"))
     from(loaderDir.resolve("build/libs/steinloader.jar"))
+    // The Loader API: a second jar of the same Loader release, always installed with it.
+    from(loaderDir.resolve("build/libs/stein-loader-api.jar"))
     from(bridgeDir.resolve("patcher")) {
         include("*.tsv")
         into("rules")
