@@ -223,13 +223,10 @@ val runtimesTxt = tasks.register("runtimesTxt") {
 
 // ---- the installer ----
 
-/** The installer's own classes and pictures (the Stein Loader logo comes from the loader repository). */
+/** The installer's own classes and pictures (the Stein wordmark and the Loader's SL icon are in its resources). */
 fun CopySpec.installerContent() {
     from(sourceSets.main.map { it.output })
     from(runtimesTxt)
-    from(loaderDir.resolve("src/main/resources/assets/steinloader/textures/gui/logo.png")) {
-        rename { "stein-loader-logo.png" }
-    }
 }
 
 val installerJar = tasks.register<Jar>("installerJar") {

@@ -576,10 +576,10 @@ public final class InstallerApp {
         JPanel header = new JPanel(new BorderLayout(20, 0));
         header.setBackground(DARK);
         header.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
-        try (InputStream in = InstallerApp.class.getResourceAsStream("/stein-loader-logo.png")) {
+        try (InputStream in = InstallerApp.class.getResourceAsStream("/stein-logo.png")) {
             if (in != null) {
-                // Stein Loader logo, 270 x 192: at 64 px high.
-                Image logo = ImageIO.read(in).getScaledInstance(90, 64, Image.SCALE_SMOOTH);
+                // The Stein wordmark, 268 x 128: at 56 px high.
+                Image logo = ImageIO.read(in).getScaledInstance(117, 56, Image.SCALE_SMOOTH);
                 header.add(new JLabel(new ImageIcon(logo)), BorderLayout.WEST);
             }
         } catch (Exception ignored) {
