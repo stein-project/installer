@@ -94,6 +94,8 @@ val payload = tasks.register<Sync>("payload") {
     from(bridgeDir.resolve("build/runtime-libs/asm")) { into("patcher/asm") }
     from(bridgeDir.resolve("build/libs/steinbridge.jar"))
     from(loaderDir.resolve("build/libs/steinloader.jar"))
+    // The Loader API: a second jar of the same Loader release, always installed with it.
+    from(loaderDir.resolve("build/libs/stein-loader-api.jar"))
     from(bridgeDir.resolve("patcher")) {
         include("*.tsv")
         into("rules")
@@ -221,13 +223,10 @@ val runtimesTxt = tasks.register("runtimesTxt") {
 
 // ---- the installer ----
 
-/** The installer's own classes and pictures (the Stein Loader logo comes from the loader repository). */
+/** The installer's own classes and pictures (the Stein wordmark and the Loader's SL icon are in its resources). */
 fun CopySpec.installerContent() {
     from(sourceSets.main.map { it.output })
     from(runtimesTxt)
-    from(loaderDir.resolve("src/main/resources/assets/steinloader/textures/gui/logo.png")) {
-        rename { "stein-loader-logo.png" }
-    }
 }
 
 val installerJar = tasks.register<Jar>("installerJar") {

@@ -665,7 +665,9 @@ public final class Install {
         // libraries/.
         deleteTree(libs.resolve("dev/xavier/stein/bridge"));
         deleteTree(libs.resolve("dev/xavier/stein/loader"));
-        // Ours go in by name only, as OptiFine does with its jar: there is nowhere to download them
+        deleteTree(libs.resolve("dev/xavier/stein/stein-loader-api"));
+        // Ours go in by name only, with the jar already in libraries/: there is nowhere to download
+        // them
         // from, and the old launcher reads the url as a java.net.URL, so "" took the whole version
         // down.
         libraries.add(
@@ -677,6 +679,11 @@ public final class Install {
                     localLib(
                             "dev.xavier.stein:steinloader:" + LOADER_VERSION,
                             payload.resolve("steinloader.jar")));
+            // The Loader API, same release: always next to the core.
+            libraries.add(
+                    localLib(
+                            "dev.xavier.stein:stein-loader-api:" + LOADER_VERSION,
+                            payload.resolve("stein-loader-api.jar")));
         }
         Object vanillaLibs = vanilla.get("libraries");
         for (Object o :
