@@ -394,11 +394,12 @@ public final class InstallerApp {
                 GridBagConstraints p = new GridBagConstraints();
                 p.gridx = 0;
                 p.anchor = GridBagConstraints.WEST;
+                // Ticked: only the mods already in the folder. Every official mod is on the list,
+                // and none comes on by itself on a new install: the player picks the ones they
+                // want.
                 for (Mods.Mod mod : list) {
                     JCheckBox box =
-                            new JCheckBox(
-                                    mod.name + "  " + mod.version,
-                                    have.isEmpty() || have.contains(mod.id));
+                            new JCheckBox(mod.name + "  " + mod.version, have.contains(mod.id));
                     box.setToolTipText(mod.description);
                     modBoxes.put(mod.id, box);
                     modsPanel.add(box, p);
