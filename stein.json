@@ -27,6 +27,8 @@
     "https://github.com/Stein-Project/minimap/releases/latest/download/steinmods.json",
     "https://github.com/Stein-Project/chat-mod/releases/latest/download/steinmods.json",
     "https://github.com/Stein-Project/hitboxes-mod/releases/latest/download/steinmods.json",
-    "https://github.com/Stein-Project/nametags-mod/releases/latest/download/steinmods.json"
+    "https://github.com/Stein-Project/nametags-mod/releases/latest/download/steinmods.json",
+    "https://github.com/Stein-Project/freelook-mod/releases/latest/download/steinmods.json",
+    "https://github.com/Stein-Project/fullbright-mod/releases/latest/download/steinmods.json"
   ]
 }
