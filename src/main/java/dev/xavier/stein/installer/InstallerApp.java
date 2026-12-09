@@ -89,6 +89,11 @@ public final class InstallerApp {
     private static final String VENDOR = "X4vieer";
 
     private static final Dimension BODY = new Dimension(700, 470);
+
+    /** The mods list: three per row, and this many rows before it scrolls. */
+    private static final int MOD_COLUMNS = 3;
+
+    private static final int MOD_ROWS = 4;
     private static final Path LOG_FILE =
             Paths.get(System.getProperty("java.io.tmpdir"), "stein-loader-installer.log");
 
@@ -110,6 +115,8 @@ public final class InstallerApp {
     private JCheckBox loader;
     private JLabel modsLabel;
     private JPanel modsPanel;
+    private JScrollPane modsScroll;
+    private JLabel modsHint;
     private final Map<String, JCheckBox> modBoxes = new java.util.LinkedHashMap<>();
     private JComboBox<String> ram;
     private JLabel status;
@@ -392,24 +399,37 @@ public final class InstallerApp {
                 Set<String> have =
                         installedModIds(resolveMinecraft(Paths.get(dir.getText().trim())));
                 GridBagConstraints p = new GridBagConstraints();
-                p.gridx = 0;
                 p.anchor = GridBagConstraints.WEST;
+                p.weightx = 1;
+                p.insets = new Insets(0, 0, 0, 12);
                 // Ticked: only the mods already in the folder. Every official mod is on the list,
                 // and none comes on by itself on a new install: the player picks the ones they
                 // want.
-                for (Mods.Mod mod : list) {
+                int rowHeight = 0;
+                for (int i = 0; i < list.size(); i++) {
+                    Mods.Mod mod = list.get(i);
                     JCheckBox box =
                             new JCheckBox(mod.name + "  " + mod.version, have.contains(mod.id));
                     box.setToolTipText(mod.description);
                     modBoxes.put(mod.id, box);
+                    p.gridx = i % MOD_COLUMNS;
+                    p.gridy = i / MOD_COLUMNS;
                     modsPanel.add(box, p);
+                    rowHeight = Math.max(rowHeight, box.getPreferredSize().height);
                 }
-                JLabel hint = new JLabel(m.t("modsHint"));
-                hint.setFont(hint.getFont().deriveFont(Font.PLAIN, hint.getFont().getSize() - 1f));
-                hint.setForeground(Color.GRAY);
-                modsPanel.add(hint, p);
+                // The list grows with every new mod; past a few rows it scrolls, so the rest of
+                // the window (the log and the install button) keeps its place.
+                int rows = (list.size() + MOD_COLUMNS - 1) / MOD_COLUMNS;
+                Dimension listSize = modsPanel.getPreferredSize();
+                int bar = modsScroll.getVerticalScrollBar().getPreferredSize().width;
+                modsScroll.setPreferredSize(
+                        new Dimension(
+                                listSize.width + (rows > MOD_ROWS ? bar : 0),
+                                Math.min(rows, MOD_ROWS) * rowHeight));
+                modsScroll.getVerticalScrollBar().setUnitIncrement(rowHeight);
                 modsLabel.setVisible(true);
-                modsPanel.setVisible(true);
+                modsScroll.setVisible(true);
+                modsHint.setVisible(true);
                 frame.pack();
             }
         }.execute();
@@ -754,14 +774,27 @@ public final class InstallerApp {
         modsLabel.setVisible(false);
         form.add(modsLabel, c);
         modsPanel = new JPanel(new GridBagLayout());
-        modsPanel.setVisible(false);
+        modsScroll =
+                new JScrollPane(
+                        modsPanel,
+                        JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                        JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        modsScroll.setBorder(BorderFactory.createEmptyBorder());
+        modsScroll.setVisible(false);
         c.gridx = 1;
         c.gridwidth = 2;
-        form.add(modsPanel, c);
+        form.add(modsScroll, c);
+        modsHint = new JLabel(m.t("modsHint"));
+        modsHint.setFont(
+                modsHint.getFont().deriveFont(Font.PLAIN, modsHint.getFont().getSize() - 1f));
+        modsHint.setForeground(Color.GRAY);
+        modsHint.setVisible(false);
+        c.gridy = 4;
+        form.add(modsHint, c);
         fetchMods();
 
         JPanel bottom = new JPanel(new BorderLayout(0, 6));
-        bottom.setBorder(BorderFactory.createEmptyBorder(4, 18, 14, 18));
+        bottom.setBorder(BorderFactory.createEmptyBorder(4, 18, 8, 18));
         JPanel top = new JPanel(new BorderLayout(0, 6));
         status = new JLabel(" ");
         top.add(status, BorderLayout.NORTH);
@@ -797,11 +830,14 @@ public final class InstallerApp {
 
         bottom.add(top, BorderLayout.NORTH);
         bottom.add(new JScrollPane(logArea), BorderLayout.CENTER);
-        bottom.add(actions, BorderLayout.SOUTH);
+        // The buttons sit on the window's own edge, with their full height: when the form above
+        // grows, the log gives way, never the install button.
+        actions.setBorder(BorderFactory.createEmptyBorder(0, 18, 14, 18));
 
         JPanel card = new JPanel(new BorderLayout());
         card.add(form, BorderLayout.NORTH);
         card.add(bottom, BorderLayout.CENTER);
+        card.add(actions, BorderLayout.SOUTH);
         return card;
     }
 
