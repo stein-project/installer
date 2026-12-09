@@ -59,7 +59,7 @@ import java.util.Set;
 public final class Install {
 
     /** Installer and installed package version (manifest, window, zip). */
-    public static final String VERSION = "0.1.53";
+    public static final String VERSION = "0.1.54";
 
     /**
      * Library versions: those of SteinBridge.VERSION and Loader.VERSION (the build,
