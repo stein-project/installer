@@ -94,6 +94,11 @@ public final class InstallerApp {
     private static final int MOD_COLUMNS = 3;
 
     private static final int MOD_ROWS = 4;
+
+    /** The folder list's width, as text; longer folders scroll inside it. */
+    private static final String DIR_PROTOTYPE =
+            "C:\\Users\\player\\AppData\\Roaming\\.minecraft\\x";
+
     private static final Path LOG_FILE =
             Paths.get(System.getProperty("java.io.tmpdir"), "stein-loader-installer.log");
 
@@ -426,6 +431,9 @@ public final class InstallerApp {
                         new Dimension(
                                 listSize.width + (rows > MOD_ROWS ? bar : 0),
                                 Math.min(rows, MOD_ROWS) * rowHeight));
+                // Its minimum too: when the form is wider than the window, GridBagLayout falls back
+                // to every component's minimum size, and a scroll pane's is next to nothing.
+                modsScroll.setMinimumSize(modsScroll.getPreferredSize());
                 modsScroll.getVerticalScrollBar().setUnitIncrement(rowHeight);
                 modsLabel.setVisible(true);
                 modsScroll.setVisible(true);
@@ -693,6 +701,9 @@ public final class InstallerApp {
         // Editable list: the folders found (detect), or any typed or browsed one.
         dirBox = new JComboBox<>();
         dirBox.setEditable(true);
+        // A fixed width: sized by its longest folder (a modpack deep in Documents, with its
+        // launcher's name), the list made the form wider than the window.
+        dirBox.setPrototypeDisplayValue(DIR_PROTOTYPE);
         dirBox.setRenderer(
                 new DefaultListCellRenderer() {
                     @Override
