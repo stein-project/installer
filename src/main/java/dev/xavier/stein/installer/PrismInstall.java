@@ -388,7 +388,8 @@ final class PrismInstall {
                         "-XX:SoftMaxHeapSize=1024M",
                         "-XX:+UseZGC",
                         "-XX:-ZProactive",
-                        "--enable-native-access=ALL-UNNAMED"));
+                        "--enable-native-access=ALL-UNNAMED",
+                        Install.UNSAFE_MEMORY));
         // On macOS GLFW needs the main thread (-XstartOnFirstThread): Prism adds it with this
         // trait.
         c.put("+traits", Arrays.asList("FirstThreadOnMacOS"));

@@ -88,6 +88,11 @@ public final class Install {
     static final String HEAP_POLICY = "-Xms256M -XX:SoftMaxHeapSize=1024M";
 
     /**
+     * LWJGL reads native memory through sun.misc.Unsafe, which Java 25 warns about on each start.
+     */
+    static final String UNSAFE_MEMORY = "--sun-misc-unsafe-memory-access=allow";
+
+    /**
      * This machine's system, named the way LWJGL names native jars: {@code windows}, {@code linux},
      * {@code macos} or {@code macos-arm64}. It is the same name the installer for that system
      * carries in its payload: the build (build.gradle.kts) makes all four, each with the natives
@@ -743,6 +748,7 @@ public final class Install {
                         Arrays.asList(
                                 "-Djava.library.path=${natives_directory}",
                                 "--enable-native-access=ALL-UNNAMED",
+                                UNSAFE_MEMORY,
                                 "-Dminecraft.launcher.brand=${launcher_name}",
                                 "-Dminecraft.launcher.version=${launcher_version}",
                                 "-cp",
@@ -875,7 +881,8 @@ public final class Install {
                             + "G "
                             + HEAP_POLICY
                             + " -XX:+UseZGC -XX:-ZProactive"
-                            + " --enable-native-access=ALL-UNNAMED");
+                            + " --enable-native-access=ALL-UNNAMED "
+                            + UNSAFE_MEMORY);
             profiles.put(PROFILE_NAME, p);
             writeText(f, Json.write(root));
             log.line(m.t("profile", PROFILE_NAME, f.getFileName()));
